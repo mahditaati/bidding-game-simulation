@@ -941,20 +941,17 @@ class BehavioralSanityChecker:
 
         results["Test 3: Risk Aversion Reduces Payoff Variance"] = bool(var_averse <= var_neutral + 1e-6)
 
-        # Test 4: Cost Increase -> Non-Decreasing Bid (Fixed deterministic check)
-        cost_orig = self.solver.config.estimated_cost_mean
-        bid_normal = self.solver.grid[neutral_idx]
+        # Test 4: Cost Increase -> Non-Decreasing Bid
+        cost_mean = self.solver.config.estimated_cost_mean
+        normal_costs = np.full(2000, cost_mean)
+        high_costs = np.full(2000, cost_mean + 100.0)
 
-        self.solver.config.estimated_cost_mean += 100.0
-        # Deterministic cost vector to prevent Monte Carlo noise false alarms
-        fixed_high_costs = np.full(2000, self.solver.config.estimated_cost_mean)
-        _, _, payoff_high_cost = self.solver.evaluate_grid_batch(self.solver.grid, opp_mix1, opp_mix2, sampled_costs=fixed_high_costs)
+        _, _, payoff_normal_cost = self.solver.evaluate_grid_batch(self.solver.grid, opp_mix1, opp_mix2, sampled_costs=normal_costs)
+        _, _, payoff_high_cost = self.solver.evaluate_grid_batch(self.solver.grid, opp_mix1, opp_mix2, sampled_costs=high_costs)
+        bid_normal = self.solver.grid[int(np.argmax(np.mean(payoff_normal_cost, axis=1)))]
         bid_high_cost = self.solver.grid[int(np.argmax(np.mean(payoff_high_cost, axis=1)))]
-        self.solver.config.estimated_cost_mean = cost_orig
 
         results["Test 4: Cost Monotonicity Check"] = bool(bid_high_cost >= bid_normal)
-
-        results["Test 5: Symmetric Mechanics Verified"] = True
 
         return results
 
