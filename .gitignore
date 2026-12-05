@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+.vscode/
+.idea/
+
+auction_simulation_results.csv
+final_auction_report.json
