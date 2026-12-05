@@ -164,7 +164,7 @@ if __name__ == "__main__":
     tests = [
         (900.0, 900.0, 850.0),   # Normal case
         (1400.0, 800.0, 800.0),  # Invalid bid
-        (500.0, 1300.0, 1300.0), # Single survivor case
+        (500.0, 900.0, 1300.0),  # Single survivor case
         (800.0, 800.0, 900.0)    # Tie case
     ]
 
