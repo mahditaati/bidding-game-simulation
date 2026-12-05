@@ -613,10 +613,11 @@ class RobustBehavioralAuctionSolver:
         eff_opp2 = np.where(opp2_surv, opp2, np.inf)
 
         min_eff = np.minimum(eff_cand, np.minimum(eff_opp1, eff_opp2))
+        has_winner = (cand_surv.astype(int) + opp1_surv.astype(int) + opp2_surv.astype(int)) >= 2
 
-        cand_wins = (eff_cand == min_eff) & (min_eff < np.inf)
-        opp1_wins = (eff_opp1 == min_eff) & (min_eff < np.inf)
-        opp2_wins = (eff_opp2 == min_eff) & (min_eff < np.inf)
+        cand_wins = (eff_cand == min_eff) & has_winner
+        opp1_wins = (eff_opp1 == min_eff) & has_winner
+        opp2_wins = (eff_opp2 == min_eff) & has_winner
 
         joint_winners = cand_wins.astype(int) + opp1_wins.astype(int) + opp2_wins.astype(int)
 
