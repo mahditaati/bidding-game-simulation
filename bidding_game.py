@@ -986,7 +986,7 @@ class BehavioralVisualizer:
 
         axes[0, 0].plot(df_sim["Bid"], df_sim["Utility"], lw=2.5, color="#1f77b4", label="Expected Utility")
         axes[0, 0].set_title("1. Bid vs. Expected Utility", fontsize=11, fontweight="bold")
-        axes[0, 0].set_xlabel("Bid (Million IRR)")
+        axes[0, 0].set_xlabel("Bid (Million Toman)")
         axes[0, 0].set_ylabel("Utility")
         axes[0, 0].grid(True, linestyle="--", alpha=0.6)
         axes[0, 0].legend()
@@ -1018,7 +1018,7 @@ class BehavioralVisualizer:
         axes[2, 1].plot(df_sim["Bid"], df_sim["Win Probability"], label="Win Prob", lw=2, color="#ff7f0e")
         axes[2, 1].plot(df_sim["Bid"], df_sim["Survival Probability"], label="Survival Prob", lw=2, linestyle="--", color="#d62728")
         axes[2, 1].set_title("6. Survival & Win Probabilities", fontsize=11, fontweight="bold")
-        axes[2, 1].set_xlabel("Bid (Million IRR)")
+        axes[2, 1].set_xlabel("Bid (Million Toman)")
         axes[2, 1].set_ylabel("Probability")
         axes[2, 1].grid(True, linestyle="--", alpha=0.6)
         axes[2, 1].legend()
