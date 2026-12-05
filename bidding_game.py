@@ -36,7 +36,7 @@ def evaluate_game(b1: float, b2: float, b3: float) -> Dict[str, Any]:
     - Statistics calculated using Base Price + valid bids
     - Survival range = [mu - sigma, mu + sigma]
     - If fewer than two players survive -> No winner
-    - Lowest surviving bid wins and receives (BasePrice / WinningBid) / N_winners
+    - Lowest surviving bid wins and receives (WinningBid / BasePrice) / N_winners
     """
     original_bids = np.array([b1, b2, b3], dtype=np.float64)
 
@@ -83,7 +83,7 @@ def evaluate_game(b1: float, b2: float, b3: float) -> Dict[str, Any]:
         winning_players = survivor_indices[survivor_bids == min_surviving_bid]
         winners = winning_players.tolist()
 
-        total_score = BASE_PRICE / min_surviving_bid
+        total_score = min_surviving_bid / BASE_PRICE
         score_per_winner = total_score / len(winning_players)
 
         for w in winning_players:
@@ -148,7 +148,7 @@ def evaluate_game_vectorized(bids_matrix: np.ndarray) -> Tuple[np.ndarray, np.nd
     number_of_winners = np.maximum(np.sum(winners, axis=1, keepdims=True), 1)
 
     # 7. Payoff distribution
-    raw_score = np.where(valid_games, BASE_PRICE / min_bids, 0.0)
+    raw_score = np.where(valid_games, min_bids / BASE_PRICE, 0.0)
     payoffs = np.where(winners, raw_score / number_of_winners, 0.0)
 
     return payoffs, survived_mask
@@ -383,7 +383,7 @@ def analyze_collusion_dynamics() -> None:
     print(" COLLUSION STABILITY ANALYSIS")
     print("=" * 60)
 
-    cooperative_bid = 500.0
+    cooperative_bid = 1300.0
     coop = evaluate_game(cooperative_bid, cooperative_bid, cooperative_bid)
 
     print("\n[Scenario A: Cooperative Equilibrium]")
@@ -391,7 +391,7 @@ def analyze_collusion_dynamics() -> None:
     print(f"Survivors      : {coop['survivors']}")
     print(f"Payoffs        : {coop['payoffs']}")
 
-    deviations = [550.0, 600.0, 650.0, 700.0, 750.0, 800.0]
+    deviations = [1250.0, 1200.0, 1150.0, 1100.0, 1050.0, 1000.0]
     print("\n[Unilateral Deviation Tests (Player 1 deviating)]")
 
     for d in deviations:
