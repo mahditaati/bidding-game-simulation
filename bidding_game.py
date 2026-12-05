@@ -264,9 +264,10 @@ class SelfPlayNashSolver:
         best_index = int(np.argmax(expected_utility))
         return float(self.candidate_bids[best_index])
 
-    def run_self_play(self, iterations: int = 50) -> pd.DataFrame:
+    def run_self_play(self, iterations: int = 50, tol: float = 1.0, window: int = 10) -> pd.DataFrame:
         """Executes the iterative fictitious self-play algorithm."""
         records: List[Dict[str, Any]] = []
+        self.converged = False
 
         for i in range(1, iterations + 1):
             new_bids: List[float] = []
@@ -288,6 +289,12 @@ class SelfPlayNashSolver:
                 "Average_Bid": round(float(np.mean(new_bids)), 2)
             })
 
+            if i >= window:
+                recent = [r["Average_Bid"] for r in records[-window:]]
+                if max(recent) - min(recent) <= tol:
+                    self.converged = True
+                    break
+
         return pd.DataFrame(records)
 
 
@@ -308,7 +315,11 @@ if __name__ == "__main__":
     print(df_convergence.tail())
 
     final_bid = df_convergence["Average_Bid"].iloc[-1]
-    print(f"\n✅ Estimated Nash Bid: {final_bid:.2f} Million")
+    if solver.converged:
+        print(f"\nConverged after {len(df_convergence)} iterations")
+    else:
+        print(f"\nNot converged after {len(df_convergence)} iterations")
+    print(f"Self-Play Bid: {final_bid:.2f} Million")
 
 
 # In[ ]:
@@ -344,7 +355,7 @@ def plot_simulation_results(df_conv: pd.DataFrame, equilibrium_bid: float) -> No
     axes[0].plot(df_conv["Iteration"], df_conv["Player_3_Bid"], label="Player 3", alpha=0.7)
     axes[0].plot(df_conv["Iteration"], df_conv["Average_Bid"], label="Average", linewidth=2.5, color="black")
 
-    axes[0].set_title("Self-Play Nash Equilibrium Convergence", fontsize=12, fontweight="bold")
+    axes[0].set_title("Self-Play Convergence", fontsize=12, fontweight="bold")
     axes[0].set_xlabel("Iteration")
     axes[0].set_ylabel("Bid (Million)")
     axes[0].legend(loc="upper right")
@@ -361,9 +372,9 @@ def plot_simulation_results(df_conv: pd.DataFrame, equilibrium_bid: float) -> No
         survival.append(0 in result["survivors"])
 
     axes[1].plot(candidate_range, scores, linewidth=2, color="crimson", label="Payoff Curve")
-    axes[1].axvline(equilibrium_bid, linestyle="--", color="blue", label=f"Nash Eq ({equilibrium_bid:.2f})")
+    axes[1].axvline(equilibrium_bid, linestyle="--", color="blue", label=f"Self-Play Bid ({equilibrium_bid:.2f})")
 
-    axes[1].set_title("Deviating Bid vs. Expected Score (against Nash Opponents)", fontsize=12, fontweight="bold")
+    axes[1].set_title("Deviating Bid vs. Score (others at Self-Play Bid)", fontsize=12, fontweight="bold")
     axes[1].set_xlabel("Bid (Million)")
     axes[1].set_ylabel("Score / Payoff")
     axes[1].legend(loc="upper right")
@@ -405,23 +416,26 @@ def analyze_collusion_dynamics() -> None:
 
 def final_recommendation(df_conv: pd.DataFrame) -> float:
     """
-    Extracts the estimated Nash equilibrium bid from convergence data
-    and validates it against domain constraints.
+    Takes the last self-play bid from convergence data, keeps it inside the
+    legal range and checks the best unilateral deviation against it.
     """
     nash_bid = round(float(df_conv["Average_Bid"].iloc[-1]), 2)
 
     # Clamping bid strictly within legal boundaries
     final_bid = max(MIN_BID, min(MAX_BID, nash_bid))
 
+    stay_score = evaluate_game(final_bid, final_bid, final_bid)["payoffs"][0]
+    candidate_range = np.arange(MIN_BID, MAX_BID + 1, 1)
+    deviation_scores = [evaluate_game(b, final_bid, final_bid)["payoffs"][0] for b in candidate_range]
+    best_deviation = float(candidate_range[int(np.argmax(deviation_scores))])
+
     print("\n" + "=" * 60)
     print(" FINAL STRATEGIC RECOMMENDATION")
     print("=" * 60)
-    print(f"Nash Estimated Bid    : {nash_bid:.2f} Million")
+    print(f"Self-Play Bid         : {nash_bid:.2f} Million")
     print(f"Recommended Submission: {final_bid:.2f} Million")
-    print("\nStrategic Justifications:")
-    print(" - Strictly bounded within legal range [500, 1300]")
-    print(" - Maximizes joint survival probability & expected score")
-    print(" - Prevents undercut vulnerability against rational opponents")
+    print(f"Score if all bid it   : {stay_score:.6f}")
+    print(f"Best deviation        : {best_deviation:.2f} Million -> {max(deviation_scores):.6f}")
     print("=" * 60)
 
     return final_bid
