@@ -159,7 +159,7 @@ def evaluate_game_vectorized(bids_matrix: np.ndarray) -> Tuple[np.ndarray, np.nd
 # ==============================================================================
 
 if __name__ == "__main__":
-    print("=== PART 1 FIXED ENGINE TEST ===")
+    print("=== PART 1 ENGINE TEST ===")
 
     tests = [
         (900.0, 900.0, 850.0),   # Normal case
@@ -175,14 +175,12 @@ if __name__ == "__main__":
         print(f"Winners  : {result['winners']}")
         print(f"Scores   : {result['payoffs']}")
 
-    print("\n✅ Part 1 Engine compiled and verified successfully!")
-
 
 # In[15]:
 
 
 # ==============================================================================
-# PART 2: SELF-PLAY NASH EQUILIBRIUM SOLVER (PRODUCTION-GRADE - FIXED)
+# PART 2: SELF-PLAY NASH EQUILIBRIUM SOLVER
 # ==============================================================================
 
 import numpy as np
@@ -235,7 +233,7 @@ class SelfPlayNashSolver:
         opp1, opp2 = self._sample_opponents_bids(player_idx)
         n_candidates = len(self.candidate_bids)
 
-        # Correct Vectorized expansion for aligning candidates with MC opponent samples
+        # Align every candidate with every MC opponent sample
         candidate_expanded = np.repeat(self.candidate_bids, self.num_mc_samples)
         o1_expanded = np.tile(opp1, n_candidates)
         o2_expanded = np.tile(opp2, n_candidates)
@@ -303,7 +301,7 @@ class SelfPlayNashSolver:
 # ==============================================================================
 
 if __name__ == "__main__":
-    print("=== PART 2 FIXED NASH SOLVER TEST ===")
+    print("=== PART 2 NASH SOLVER TEST ===")
 
     solver = SelfPlayNashSolver(step=2.0, num_mc_samples=3000, seed=42)
     df_convergence = solver.run_self_play(iterations=100)
@@ -326,7 +324,7 @@ if __name__ == "__main__":
 
 
 # ==============================================================================
-# PART 3: VISUALIZATION, STRATEGY ANALYSIS & RECOMMENDATION (PRODUCTION-GRADE)
+# PART 3: VISUALIZATION, STRATEGY ANALYSIS & RECOMMENDATION
 # ==============================================================================
 
 import numpy as np
@@ -458,9 +456,8 @@ if __name__ == "__main__":
 
 
 # ==============================================================================
-# PART 4: PRODUCTION-GRADE HUMAN BEHAVIORAL AUCTION ENGINE 
-# ENDOGENOUS LEVEL-K + REAL BOOTSTRAP + NON-CIRCULAR NASH + WINNER'S CURSE
-# + PRIVATE COST HETEROGENEITY + VECTORIZED GRID SEARCH + COMPOSITE RECOMMENDATION
+# PART 4: HUMAN BEHAVIORAL AUCTION ENGINE
+# LEVEL-K AGENTS + BOOTSTRAP + NEAR-NASH + WINNER'S CURSE + PRIVATE COSTS
 # ==============================================================================
 
 import json
@@ -545,7 +542,7 @@ class BehavioralAuctionConfig:
 
 
 class RobustBehavioralAuctionSolver:
-    """Core Auction Engine v6.1."""
+    """Core auction engine with behavioral agents."""
     def __init__(self, config: Optional[BehavioralAuctionConfig] = None):
         self.config = config if config else BehavioralAuctionConfig()
         self.grid = np.arange(self.config.min_bid, self.config.max_bid + self.config.step, self.config.step)
@@ -741,7 +738,7 @@ class RobustBehavioralAuctionSolver:
 
 
 class MultiStartNashSolver:
-    """Endogenous Nash Solver v6.1."""
+    """Multi-start near-Nash solver."""
     def __init__(self, solver: RobustBehavioralAuctionSolver):
         self.solver = solver
 
@@ -1023,7 +1020,7 @@ class BehavioralVisualizer:
         axes[2, 1].grid(True, linestyle="--", alpha=0.6)
         axes[2, 1].legend()
 
-        plt.suptitle("RESEARCH-GRADE BEHAVIORAL AUCTION DIAGNOSTICS (v6.1 Final)", fontsize=15, fontweight="bold")
+        plt.suptitle("BEHAVIORAL AUCTION DIAGNOSTICS", fontsize=15, fontweight="bold")
         plt.show()
 
 
@@ -1091,8 +1088,7 @@ def run_part4_behavioral_engine() -> Dict:
     else:
         conservative_bid = safe_candidates.loc[safe_candidates["Win Probability"].idxmax()]["Bid"]
 
-    # 4. Composite Multi-Criteria Recommendation & Robustness Test (NEW)
-    # تعریف سناریوهای مختلف برای بررسی حساسیت وزن‌ها
+    # 4. Composite Multi-Criteria Recommendation & Robustness Test
     weight_scenarios = {
         "Base": config.recommendation_weights,
         "Aggressive (Profit-Seeking)": {"profit": 0.6, "win": 0.2, "survival": 0.1, "risk": 0.1},
@@ -1110,7 +1106,6 @@ def run_part4_behavioral_engine() -> Dict:
         )
         scenario_bids[scenario_name] = float(df_sim.loc[score.idxmax()]["Bid"])
         
-        # ذخیره اسکور حالت پایه در دیتافریم برای مصورسازی‌های بعدی
         if scenario_name == "Base":
             df_sim["Composite_Score"] = score
 
@@ -1166,11 +1161,11 @@ def run_part4_behavioral_engine() -> Dict:
 if __name__ == "__main__":
     results = run_part4_behavioral_engine()
     print("\n" + "="*50)
-    print("      AUCTION ENGINE v6.1 EXECUTION SUMMARY")
+    print("      AUCTION ENGINE SUMMARY")
     print("="*50)
-    print(f"✅ Final Recommended Bid (Multi-Criteria): {results['recommended_bid']:.2f}")
-    print(f"🎯 Solved Nash Equilibrium Bid         : {results['nash_res']['nash_bid']:.2f}")
-    print(f"📊 95% Profit CI (Bootstrap)            : {results['bootstrap_ci']['Profit_Margin_95_CI']}")
-    print(f"🛡️ All Sanity Checks Passed            : {all(results['sanity_results'].values())}")
+    print(f"Final Recommended Bid (Multi-Criteria): {results['recommended_bid']:.2f}")
+    print(f"Near-Nash Bid                         : {results['nash_res']['nash_bid']:.2f}")
+    print(f"95% Profit CI (Bootstrap)             : {results['bootstrap_ci']['Profit_Margin_95_CI']}")
+    print(f"All Sanity Checks Passed              : {all(results['sanity_results'].values())}")
     print("="*50)
 
