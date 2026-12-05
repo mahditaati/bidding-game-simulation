@@ -702,7 +702,8 @@ class RobustBehavioralAuctionSolver:
             return self.normalize_bid(bids)
 
         elif agent_type == "Conservative":
-            l0_sample = self.generate_agent_bid("L0", 1500)
+            l0_sample1 = self.generate_agent_bid("L0", 1500)
+            l0_sample2 = self.generate_agent_bid("L0", 1500)
 
             def utility_func(payoff, surv):
                 loss_p = np.mean((payoff == 0) & surv, axis=1)
@@ -711,7 +712,7 @@ class RobustBehavioralAuctionSolver:
                         - self.config.conservative_loss_multiplier * self.config.lambda_loss * loss_p
                         + self.config.lambda_surv * np.mean(surv, axis=1))
 
-            best_bid, _ = self.grid_search_best_response(l0_sample, l0_sample, utility_func)
+            best_bid, _ = self.grid_search_best_response(l0_sample1, l0_sample2, utility_func)
 
             bids = self.rng.normal(best_bid, 12.0, n)
             return self.apply_human_biases(bids, anchor_val=best_bid, anchoring_weight=0.15)
